@@ -1,0 +1,53 @@
+#include <ESP8266WiFi.h>
+#include <ESP8266WebServer.h>
+
+// نام شبکه‌ای که خود ESP8266 ایجاد می‌کند
+const char* ssid = "ESP8266_AP";
+
+// رمز شبکه
+const char* password = "12345678";
+
+// ساخت Web Server روی پورت 80
+ESP8266WebServer server(80);
+
+#define LED_PIN 2
+
+// تابع روشن کردن LED
+void LED_ON()
+{
+  digitalWrite(LED_PIN, HIGH);
+
+  server.send(200, "text/plain", "LED ON");
+}
+
+void setup()
+{
+  Serial.begin(115200);
+
+  // LED خروجی است
+  pinMode(LED_PIN, OUTPUT);
+
+  // ESP8266 خودش Access Point می‌شود
+  // یعنی خودش یک شبکه Wi-Fi ایجاد می‌کند
+  WiFi.softAP(ssid, password);
+
+  // نمایش IP خود ESP8266
+  Serial.print("ESP8266 IP: ");
+  Serial.println(WiFi.softAPIP());
+
+  // تعریف مسیر /led/on
+  // وقتی کلاینت این مسیر را درخواست کند،
+  // تابع LED_ON اجرا می‌شود
+  server.on("/led/on", LED_ON);
+
+  // شروع Web Server روی پورت 80
+  server.begin();
+
+  Serial.println("Web Server Started");
+}
+
+void loop()
+{
+  // بررسی درخواست‌های HTTP کلاینت‌ها
+  server.handleClient();
+}
