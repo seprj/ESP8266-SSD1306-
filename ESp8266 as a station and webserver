@@ -1,0 +1,64 @@
+#include <ESP8266WiFi.h>
+#include <ESP8266WebServer.h>
+
+// نام و رمز مودمی که ESP8266 باید به آن وصل شود
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
+
+// ساخت Web Server روی پورت 80
+ESP8266WebServer server(80);
+
+#define LED_PIN 2   // GPIO2
+
+// تابع روشن کردن LED
+void LED_ON()
+{
+  digitalWrite(LED_PIN, HIGH);
+
+  // پاسخ HTTP به مرورگر
+  // 200 یعنی درخواست موفق بوده
+  // text/plain یعنی جواب به صورت متن ساده است
+  // LED ON متنی است که در مرورگر نمایش داده می‌شود
+  server.send(200, "text/plain", "LED ON");
+}
+
+void setup()
+{
+  Serial.begin(115200);
+
+  // پایه LED خروجی باشد
+  pinMode(LED_PIN, OUTPUT);
+
+  // ESP8266 در این کد در حالت Station است
+  // یعنی می‌خواهد به مودم وصل شود
+  WiFi.begin(ssid, password);
+
+  // تا زمانی که ESP8266 به وای‌فای وصل نشده، منتظر می‌مانیم
+  while (WiFi.status() != WL_CONNECTED)
+  {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println();
+  Serial.println("WiFi Connected");
+
+  // نمایش IP که مودم به ESP8266 داده
+  Serial.println(WiFi.localIP());
+
+  // تعریف Route
+  // اگر کلاینت آدرس /led/on را درخواست کند
+  // تابع LED_ON اجرا می‌شود
+  server.on("/led/on", LED_ON);
+
+  // شروع Web Server روی پورت 80
+  server.begin();
+
+  Serial.println("Web Server Started");
+}
+
+void loop()
+{
+  // دائماً درخواست‌های HTTP کلاینت‌ها را بررسی می‌کند
+  server.handleClient();
+}
